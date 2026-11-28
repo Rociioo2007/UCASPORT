@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<!-- UcaSport · Prototipo académico (no es una app oficial de la Universidad de Cádiz) -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14285A">
+<title>UcaSport · Prototipo</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Colores del cartel de UCA Deportes */
+:root{--navy:#14285A;--blue:#1E6FD9;--orange:#F39200;--red:#E63027;--bg:#EEF3FA;--ink:#14285A;--mut:#5B6B86;--line:#D6DFEE;--ok:#2E9E5B;--mid:#F2B705;--bad:#E63027;--shell:#C8D4E8}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"DM Sans",system-ui,sans-serif;background:var(--shell);color:var(--ink);display:flex;justify-content:center;align-items:center}
+button,input,select{font-family:inherit}
+#app{width:100%;max-width:420px;height:100%;max-height:880px;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column}
+@media (min-width:500px){#app{height:94vh;border-radius:34px;box-shadow:0 20px 60px rgba(0,0,0,.3)}}
+#screen{flex:1;display:flex;flex-direction:column;min-height:0}
+.disp,h2{font-family:"Barlow Condensed","DM Sans",sans-serif;font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.3px}
+h2{font-size:22px;line-height:1.05;margin:20px 0 8px}
+h3{font-size:16px;line-height:1.25}
+p{font-size:14px;color:var(--mut);line-height:1.4}
+.sm{font-size:13px;color:var(--mut);line-height:1.35}
+.sub{font-size:14px;color:var(--mut);line-height:1.4;margin:-2px 0 10px}
+.c{text-align:center}
+.o{color:#A85C00}
+.old{color:var(--mut);font-weight:400;font-size:.7em;text-decoration:line-through}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+/* Cabecera y menú inferior */
+header{background:var(--navy);color:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px 16px;display:flex;align-items:center;gap:6px}
+.logo{font-size:28px;flex:1;line-height:1}
+.logo span,.biglogo span{color:var(--orange)}
+.bell{position:relative;background:none;border:0;color:#fff;cursor:pointer;padding:6px;display:flex}
+.bell i{position:absolute;top:0;right:0;background:var(--red);color:#fff;font-style:normal;font-size:10px;font-weight:700;border-radius:10px;min-width:17px;height:17px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.pts{background:var(--orange);color:var(--navy);border:0;border-radius:20px;padding:7px 12px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+main{flex:1;overflow-y:auto;padding:0 16px 24px;min-height:0}
+nav{display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;background:none;color:var(--mut);padding:9px 0 8px;font-size:11px;font-weight:500;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button[aria-current=page]{color:var(--blue);font-weight:700;box-shadow:inset 0 3px 0 var(--orange)}
+/* Piezas comunes */
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.row>.btn{flex:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:20px;padding:8px 12px;font-size:13px;font-weight:500;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn{border:0;background:var(--navy);color:#fff;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:700;cursor:pointer}
+.btn.s{padding:8px 12px;font-size:13px;border-radius:10px}
+.btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.o{background:var(--orange);color:var(--navy)}
+.btn.w{width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.tag{display:inline-block;font-size:12px;font-weight:500;border-radius:8px;padding:3px 8px;background:#E6ECF6;color:var(--ink)}
+.okt{background:#DDF3E5;color:#1E6B3E}
+.badt{background:#FBE1DF;color:#A3241D}
+.nt{background:var(--navy);color:#fff}
+.bt{background:#DCE9FB;color:#174E9C}
+.tag.uca{background:var(--orange);color:var(--navy);font-weight:700}
+.ico{width:44px;height:44px;border-radius:12px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.hrow{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.hrow span{color:var(--mut)}
+.hrow b{text-align:right;overflow-wrap:anywhere}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.bar{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%}
+input,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:15px;margin-top:4px}
+label{display:block;font-size:13px;font-weight:500;color:var(--mut);margin-bottom:10px}
+.hint{font-size:13px;color:var(--mut);margin:-4px 0 10px;min-height:18px}
+.toast{position:absolute;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--navy);color:#fff;padding:12px 14px;border-radius:12px;font-size:14px;z-index:50;box-shadow:0 8px 20px rgba(0,0,0,.25);animation:up .25s}
+@keyframes up{from{transform:translateY(12px);opacity:0}}
+/* Notificación tipo móvil */
+.push{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:8px;right:8px;background:rgba(255,255,255,.98);border-radius:18px;padding:12px;display:flex;gap:10px;box-shadow:0 12px 30px rgba(0,0,0,.28);z-index:60;cursor:pointer;animation:drop .4s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes drop{from{transform:translateY(-130%)}}
+.pic{width:40px;height:40px;border-radius:10px;background:var(--navy);color:var(--orange);display:flex;align-items:center;justify-content:center;font:italic 800 22px "Barlow Condensed",sans-serif;flex:none}
+.pmeta{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+.ptt{display:block;font-size:14px;margin-top:1px}
+.pb{font-size:13px;color:var(--mut);line-height:1.3}
+/* Ventanas emergentes */
+.ov{position:absolute;inset:0;background:rgba(10,20,45,.6);z-index:30;display:flex;align-items:flex-end}
+.ov.center{align-items:center;justify-content:center}
+.sheet{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom,0px));max-height:90%;overflow-y:auto;animation:sheet .25s ease}
+@keyframes sheet{from{transform:translateY(100%)}}
+.payok{background:#fff;border-radius:18px;padding:24px 28px;text-align:center}
+.spin{width:44px;height:44px;border:4px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:rot 1s linear infinite;margin:0 auto 12px}
+@keyframes rot{to{transform:rotate(360deg)}}
+/* Inicio de sesión y tarjeta */
+.onb{flex:1;overflow-y:auto;display:flex;flex-direction:column;min-height:0}
+.onb-top{background:linear-gradient(160deg,var(--navy) 0 62%,var(--blue) 62% 80%,var(--orange) 80% 84%,var(--navy) 84%);color:#fff;padding:calc(64px + env(safe-area-inset-top,0px)) 24px 56px}
+.onb-top p{color:#DCE6F7;font-size:16px;margin-top:8px;max-width:250px}
+.biglogo{font-size:58px;line-height:.95}
+.onb-form{padding:22px 20px 30px;flex:1}
+.err{color:var(--red);font-size:13px;margin-bottom:10px}
+.tcard{background:linear-gradient(115deg,var(--navy) 0 60%,var(--blue) 60% 76%,var(--orange) 76% 80%,var(--navy) 80%);color:#fff;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:18px;box-shadow:0 10px 24px rgba(20,40,90,.3);margin:12px 0}
+.sm2{font-size:11px;opacity:.8;text-transform:uppercase;letter-spacing:.5px}
+.ben{list-style:none;margin:6px 0 14px}
+.ben li{padding:6px 0 6px 26px;position:relative;font-size:14px}
+.ben li:before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:800}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 14px}
+/* Inicio */
+.ucabar{display:flex;gap:10px;align-items:center;background:#FFF1DC;border:1px solid #F5CF94;border-radius:14px;padding:10px 12px;margin-top:14px;font-size:13px;line-height:1.35}
+.banner{display:flex;gap:10px;align-items:center;background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff;border-radius:16px;padding:14px;margin-top:12px}
+.banner p{color:#DCE6F7;font-size:13px}
+.hi{font-size:15px;color:var(--mut);margin-top:14px}
+.light{background:#1B2233;border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:5px;flex:none}
+.light span{width:18px;height:18px;border-radius:50%;background:#3A4256}
+.light span.on{box-shadow:0 0 12px currentColor}
+.mini{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;width:100%;padding:8px 0;font-size:14px;cursor:pointer;color:var(--ink)}
+.evh{height:74px;border-radius:12px;margin-bottom:10px;background:linear-gradient(115deg,var(--navy) 0 58%,var(--blue) 58% 80%,var(--orange) 80% 84%,var(--navy) 84%);display:flex;align-items:center;padding:0 16px;font-size:38px;position:relative}
+.evh i{position:absolute;top:10px;right:10px;background:var(--orange);color:var(--navy);font-style:normal;font-weight:700;font-size:12px;padding:3px 8px;border-radius:8px}
+/* Reservar */
+.seg{display:flex;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;margin-top:14px}
+.seg button{flex:1;border:0;background:none;padding:10px;border-radius:9px;font-weight:700;color:var(--mut);cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.slot{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:10px 0;font-size:14px;font-weight:500;cursor:pointer}
+.slot[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.slot:disabled{opacity:.35;text-decoration:line-through;cursor:default}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:18px;cursor:pointer}
+.step button:disabled{opacity:.35;cursor:default}
+.step b{min-width:22px;text-align:center;font-size:17px}
+.price{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 8px}
+.price>div{background:var(--bg);border-radius:12px;padding:10px}
+.price b{display:block;font-size:22px;margin-top:2px}
+.av{width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.av.big{width:48px;height:48px}
+/* QR */
+.qr{display:block;margin:12px auto 8px;width:200px;height:200px;background:#fff;padding:8px;border-radius:12px;border:1px solid var(--line)}
+.qrs{width:84px;height:84px;flex:none;background:#fff;padding:4px;border-radius:8px}
+.qrtimer{height:4px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 40px 6px}
+.qrtimer i{display:block;height:100%;background:var(--blue);animation:qrt 15s linear infinite}
+@keyframes qrt{from{width:100%}to{width:0}}
+.mqr{display:flex;gap:12px;align-items:center;margin-top:10px;padding:10px;background:var(--bg);border-radius:12px}
+/* Entrena */
+.vid{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:150px;border:0;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;margin-bottom:10px;cursor:pointer}
+.vid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+video.vid{display:block;width:100%;height:190px;object-fit:contain;background:#000;border-radius:12px;margin-bottom:10px}
+.exv{width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--bg);flex:none}
+.exfb{display:flex;align-items:center;justify-content:center;color:var(--blue);font-size:20px}
+.vemo{position:absolute;right:12px;bottom:-8px;font-size:84px;opacity:.28}
+.play{position:relative;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.94);color:var(--navy);display:flex;align-items:center;justify-content:center;font-size:20px}
+.playing{position:relative;background:rgba(0,0,0,.45);padding:6px 12px;border-radius:20px;font-size:13px;font-weight:700}
+.dur{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.6);font-size:12px;padding:2px 6px;border-radius:6px}
+.prog{position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--orange);animation:prog 12s linear forwards}
+@keyframes prog{to{width:100%}}
+.exp{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;width:100%;cursor:pointer;gap:8px}
+.pm{font-size:24px;color:var(--blue);font-weight:700}
+.ex{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.card .ex:first-child{border-top:0}
+.sets{display:flex;flex:none}
+.sets button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);margin-left:4px;cursor:pointer;font-size:13px;font-weight:700}
+.sets button[aria-pressed=true]{background:var(--ok);color:#fff;border-color:var(--ok)}
+.zenhead{background:linear-gradient(135deg,var(--blue),var(--navy));color:#fff;border-radius:18px;padding:18px;margin-bottom:12px}
+.zenhead p{color:#DCE6F7;margin:6px 0 10px}
+.ring{width:160px;height:160px;border-radius:50%;margin:14px auto;background:conic-gradient(var(--orange) calc(var(--p)*1%),var(--line) 0);display:flex;align-items:center;justify-content:center}
+.ring>div{width:134px;height:134px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring b{font-size:24px}
+.info{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;display:flex;flex-direction:column;gap:2px}
+.info span{color:var(--mut)}
+.days{display:flex;gap:6px;margin-top:6px}
+.days button{flex:1;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:700;cursor:pointer}
+.days button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.days button:disabled{opacity:.3;cursor:default}
+/* Más */
+.sosbtn{display:flex;align-items:center;gap:14px;width:100%;background:var(--red);color:#fff;border:0;border-radius:18px;padding:16px;margin-top:14px;cursor:pointer;text-align:left;box-shadow:0 8px 20px rgba(230,48,39,.3)}
+.sosic{width:54px;height:54px;border-radius:50%;background:#fff;color:var(--red);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex:none}
+.sosopt{display:flex;gap:12px;align-items:center;width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:8px;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer}
+.sosopt span{font-size:22px}
+.menu{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:14px}
+.menu button{display:flex;align-items:center;gap:12px;width:100%;padding:15px 14px;border:0;border-top:1px solid var(--line);background:none;cursor:pointer;color:var(--ink);font-size:15px;text-align:left}
+.menu button:first-child{border-top:0}
+.mi{font-size:20px}.ml{flex:1;font-weight:500}.chev{color:var(--mut);font-size:20px}
+.back{background:none;border:0;color:var(--blue);font-weight:700;font-size:15px;padding:14px 0 0;cursor:pointer}
+.ptsbig{background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff;border-radius:18px;padding:18px;text-align:center;margin-bottom:12px}
+.ptsbig .bar{background:rgba(255,255,255,.25);margin:12px 0 6px}
+.ptsbig .bar i{background:var(--orange)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cat{all:unset;box-sizing:border-box;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.cat b{font-size:15px;margin-top:4px}
+.cat small{color:var(--mut)}
+.ph{height:96px;border-radius:10px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:42px}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph.lg{height:170px;font-size:64px}
+.tog{display:flex;align-items:center;gap:12px;padding:10px 0}
+.tog+.tog{border-top:1px solid var(--line)}
+.tog>div{flex:1}
+.tog button{width:46px;height:28px;border-radius:14px;border:0;background:var(--line);position:relative;cursor:pointer;flex:none}
+.tog button i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tog button[aria-checked=true]{background:var(--ok)}
+.tog button[aria-checked=true] i{left:21px}
+.nrow{display:flex;gap:12px;align-items:flex-start}
+.empty{text-align:center;padding:28px 10px}
+.sosfull{position:absolute;inset:0;z-index:40;background:var(--red);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;gap:12px}
+.sosfull p{color:#fff}
+.pulse{width:110px;height:110px;border-radius:50%;background:#fff;color:var(--red);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:28px;animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}100%{box-shadow:0 0 0 30px rgba(255,255,255,0)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div id="screen"></div><div id="ov"></div></div>
+<script>
+/* ===== Utilidades ===== */
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const fmtE=n=>n.toFixed(2).replace('.',',');
+const fmtP=n=>(Number.isInteger(n)?String(n):n.toFixed(2).replace('.',','))+' €';
+const fmtH=a=>pad(a[0])+':00–'+pad(a[1])+':00';
+const later=(f,ms)=>setTimeout(f,ms);
+const WD=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const DAYS=['L','M','X','J','V','S'];
+const DFULL=['lunes','martes','miércoles','jueves','viernes','sábado'];
+
+/* ===== DATOS DE EJEMPLO: cambiad precios y fechas por los reales ===== */
+const DESC=0.25;          // descuento para la comunidad UCA (0.25 = 25 %)
+const PCT=Math.round(DESC*100);
+const CARD_PRICE=40;      // precio general de la Tarjeta Deportiva (la UCA paga 25 % menos)
+const HORARIO={lv:[8,24],fs:[9,17]};   // lunes a viernes / sábados y domingos
+const SLOTS_LV=['08:00','09:30','11:00','12:30','14:00','15:30','17:00','18:30','20:00','21:30'];
+const SLOTS_FS=['09:00','10:30','12:00','13:30','15:00'];
+const CAMPUS=['Cádiz','Puerto Real','Jerez','Algeciras'];
+const HOR={
+ 'Cádiz':{lugar:'Instalaciones deportivas · Campus de Cádiz',cap:50},
+ 'Puerto Real':{lugar:'Complejo Deportivo UCA · Campus de Puerto Real',cap:80},
+ 'Jerez':{lugar:'Sala de musculación · Campus de Jerez',cap:40},
+ 'Algeciras':{lugar:'Sala de musculación · Campus Bahía de Algeciras',cap:40}};
+const OCC={'Cádiz':38,'Puerto Real':72,'Jerez':91,'Algeciras':15};
+const PISTAS=[
+ {n:'Pádel',ico:'🏓',min:2,max:4,p:16},
+ {n:'Tenis',ico:'🎾',min:2,max:4,p:10},
+ {n:'Fútbol sala',ico:'⚽',min:6,max:12,p:30},
+ {n:'Baloncesto',ico:'🏀',min:4,max:10,p:20},
+ {n:'Vóley',ico:'🏐',min:4,max:12,p:18},
+ {n:'Fútbol 7',ico:'🥅',min:10,max:16,p:45}];
+const EVENTS=[
+ {id:'e1',ico:'🏀',tag:'Nuevo',req:true,t:'Pruebas de selección · Baloncesto',d:'Diciembre · Complejo Deportivo UCA (Puerto Real)',x:'Equipos masculino y femenino para los Campeonatos de Andalucía Universitarios 2027. Requisito: estudiante UCA con Tarjeta Deportiva 26/27.'},
+ {id:'e2',ico:'🏓',t:'Torneo de pádel UCA',d:'12–14 dic · Campus de Puerto Real',x:'Por parejas y para todos los niveles. Inscripción abierta hasta el viernes.'},
+ {id:'e3',ico:'🏃',t:'Carrera solidaria UCA 5K',d:'20 dic · Campus de Cádiz',x:'Recorrido urbano por Cádiz. Camiseta para todas las personas inscritas.'}];
+const TALLERES=[
+ {id:'t1',ico:'🏓',t:'Pádel desde cero',c:'Puerto Real',d:'Martes y jueves · 17:00',pl:8,p:0,u:''},
+ {id:'t2',ico:'🏊',t:'Aprende a nadar',c:'Puerto Real',d:'Lunes y miércoles · 19:00',pl:10,p:20,u:'/mes'},
+ {id:'t3',ico:'🏄',t:'Bautismo de surf',c:'Cádiz',d:'Sábados · 10:00',pl:12,p:20,u:''},
+ {id:'t4',ico:'🧘',t:'Yoga para principiantes',c:'Jerez',d:'Viernes · 18:00',pl:15,p:0,u:''},
+ {id:'t5',ico:'🏉',t:'Rugby: primer contacto',c:'Algeciras',d:'Miércoles · 18:30',pl:20,p:0,u:''}];
+const LOCK=[
+ {n:'Palas de pádel',ico:'🏓',num:12,d:'8 palas'},
+ {n:'Raquetas de tenis',ico:'🎾',num:7,d:'6 raquetas'},
+ {n:'Balones',ico:'🏀',num:3,d:'10 balones'},
+ {n:'Esterillas',ico:'🧘',num:21,d:'15 esterillas'}];
+/* Vídeos gratuitos de Mixkit (licencia libre). Necesitan conexión a internet. */
+const ROUT=[
+ {n:'Full Body · principiantes',ico:'💪',t:'3 días/semana',min:40,video:'https://assets.mixkit.co/videos/727/727-360.mp4',ex:[
+  ['Sentadilla goblet',3,'12','https://assets.mixkit.co/videos/52106/52106-360.mp4'],
+  ['Press de pecho en máquina',3,'10','https://assets.mixkit.co/active_storage/video_items/100538/1725384701/100538-video-360.mp4'],
+  ['Remo en máquina',3,'10','https://assets.mixkit.co/active_storage/video_items/100540/1725384803/100540-video-360.mp4'],
+  ['Flexiones',3,'10','https://assets.mixkit.co/videos/5048/5048-360.mp4']]},
+ {n:'Piernas y glúteos',ico:'🦵',t:'Grupo muscular',min:50,video:'https://assets.mixkit.co/videos/52082/52082-720.mp4',ex:[
+  ['Sentadilla con mancuernas',4,'10','https://assets.mixkit.co/videos/52111/52111-360.mp4'],
+  ['Prensa de piernas',3,'12','https://assets.mixkit.co/active_storage/video_items/100520/1725382896/100520-video-360.mp4'],
+  ['Zancadas con mancuernas',3,'12','https://assets.mixkit.co/videos/52110/52110-360.mp4'],
+  ['Zancadas con salto',3,'10','https://assets.mixkit.co/videos/52316/52316-360.mp4']]},
+ {n:'Pecho y tríceps',ico:'🏋️',t:'Grupo muscular',min:45,video:'https://assets.mixkit.co/active_storage/video_items/100545/1725385175/100545-video-360.mp4',ex:[
+  ['Press banca',4,'8','https://assets.mixkit.co/active_storage/video_items/100543/1725384976/100543-video-360.mp4'],
+  ['Aperturas en polea',3,'12','https://assets.mixkit.co/active_storage/video_items/100546/1725385655/100546-video-360.mp4'],
+  ['Flexiones con mancuernas',3,'10','https://assets.mixkit.co/videos/40248/40248-360.mp4'],
+  ['Extensión de tríceps',3,'12']]},
+ {n:'Espalda y bíceps',ico:'🧗',t:'Grupo muscular',min:45,video:'https://assets.mixkit.co/active_storage/video_items/100549/1725385782/100549-video-360.mp4',ex:[
+  ['Dominadas',3,'6-8','https://assets.mixkit.co/active_storage/video_items/100551/1725385878/100551-video-360.mp4'],
+  ['Jalón al pecho',3,'12','https://assets.mixkit.co/active_storage/video_items/100523/1725383056/100523-video-360.mp4'],
+  ['Remo en máquina',4,'10','https://assets.mixkit.co/active_storage/video_items/100540/1725384803/100540-video-360.mp4'],
+  ['Curl de bíceps',3,'12']]},
+ {n:'Core y abdomen',ico:'🔥',t:'Exprés',min:15,video:'https://assets.mixkit.co/videos/49230/49230-360.mp4',ex:[
+  ['Crunch abdominal',3,'15','https://assets.mixkit.co/videos/40152/40152-360.mp4'],
+  ['Crunch con piernas elevadas',3,'12','https://assets.mixkit.co/videos/5355/5355-360.mp4'],
+  ['Abdominales en máquina',3,'12','https://assets.mixkit.co/videos/36584/36584-360.mp4'],
+  ['Plancha',3,'30 s']]}];
+const EST=[
+ {n:'Estiramientos después de entrenar',ico:'🤸',t:'Post-entreno',min:10,video:'https://assets.mixkit.co/videos/887/887-360.mp4',ex:[
+  ['Cuádriceps de pie','Talón al glúteo, rodillas juntas','30 s/pierna'],
+  ['Isquiotibiales','Pierna estirada en un banco, espalda recta','30 s/pierna'],
+  ['Brazos y hombros','Estira los brazos por encima de la cabeza','30 s','https://assets.mixkit.co/videos/780/780-360.mp4'],
+  ['Gemelos','Manos en la pared, talón al suelo','30 s/pierna']]},
+ {n:'Movilidad antes de entrenar',ico:'🔄',t:'Calentamiento',min:8,video:'https://assets.mixkit.co/videos/1093/1093-360.mp4',ex:[
+  ['Rotación de hombros','Brazos extendidos, círculos amplios','15 s','https://assets.mixkit.co/videos/52118/52118-360.mp4'],
+  ['Círculos de cadera','De pie, manos en la cintura','10 por lado'],
+  ['Zancada con giro','Gira el tronco hacia la pierna delantera','6 por lado'],
+  ['Perro boca abajo y boca arriba','Alterna las dos posturas despacio','6 rep.','https://assets.mixkit.co/videos/892/892-360.mp4']]},
+ {n:'Espalda y cuello de estudiante',ico:'📚',t:'Tras estudiar',min:6,video:'https://assets.mixkit.co/videos/5065/5065-360.mp4',ex:[
+  ['Inclinación de cuello','Oreja al hombro sin subirlo','20 s/lado','https://assets.mixkit.co/videos/5065/5065-360.mp4'],
+  ['Apertura de pecho','Manos entrelazadas detrás, saca pecho','20 s'],
+  ['Torsión sentado','Gira desde la cintura y mira atrás','20 s/lado'],
+  ['Postura del niño','Rodillas al suelo, brazos al frente','40 s']]}];
+const ZEN=[
+ ['Respiración 4-4','Inspira 4 segundos, espira 4 segundos. Hombros relajados.',40,'🌬️'],
+ ['Cuello','Inclina despacio la cabeza hacia cada lado.',40,'🙆'],
+ ['Hombros','Súbelos hacia las orejas y suéltalos de golpe.',30,'💆'],
+ ['Gato-vaca','A cuatro patas, arquea y redondea la espalda.',40,'🐈'],
+ ['Postura del niño','Rodillas al suelo, brazos al frente, respira.',50,'🧎'],
+ ['Respiración final','Ojos cerrados. Inspira profundo y suelta.',40,'😌']];
+const TR=[
+ {id:1,n:'Ana Ruiz',k:'Técnico UCA',d:'Valoración física y readaptación de lesiones',p:18,c:'Puerto Real',av:[0,1,2,3,4],h:['09:00','11:00','17:00','19:00']},
+ {id:2,n:'Javier Moreno',k:'Técnico UCA',d:'Fuerza e hipertrofia',p:15,c:'Cádiz',av:[0,2,4,5],h:['10:00','12:00','16:00']},
+ {id:3,n:'Carlos Vega',k:'Estudiante CAFYD',d:'4.º de CAFYD · iniciación a la sala y técnica',p:7,c:'Puerto Real',av:[0,1,2,3,4],h:['12:00','16:00','18:00']},
+ {id:4,n:'Marta Gil',k:'Estudiante CAFYD',d:'3.º de CAFYD · acondicionamiento y cardio',p:6,c:'Jerez',av:[1,3,5],h:['10:00','12:00','16:00']}];
+const REW=[
+ {n:'Préstamo de material 1 semana',p:80,ico:'🎒'},
+ {n:'Camiseta UcaSport',p:150,ico:'👕'},
+ {n:'Pista gratis (1 h 30 min)',p:200,ico:'🎾'},
+ {n:'Sesión gratis con entrenador',p:300,ico:'🏋️'},
+ {n:'0,5 créditos por actividad deportiva',p:500,ico:'🎓'}];
+/* FOTOS: crea una carpeta "fotos" junto a este archivo con estas imágenes.
+   Si falta alguna, se muestra el icono en su lugar. También puedes poner un enlace a una imagen. */
+const CAT=[
+ {n:'Rugby',ico:'🏉',tipo:'Deporte de equipo',img:'fotos/rugby.jpg',bg:'linear-gradient(135deg,#14285A,#2E9E5B)',d:'Entrenamientos del equipo UCA y liga interna. Ideal para empezar sin experiencia.',c:'Puerto Real · Algeciras',h:'Martes y jueves 18:30'},
+ {n:'Pádel',ico:'🏓',tipo:'Raqueta',img:'fotos/padel.jpg',bg:'linear-gradient(135deg,#1E6FD9,#14285A)',d:'Pistas para alquilar, torneos y clases por niveles.',c:'Cádiz · Puerto Real · Jerez',h:'Todos los días',book:0},
+ {n:'Natación',ico:'🏊',tipo:'Acuático',img:'fotos/natacion.jpg',bg:'linear-gradient(135deg,#1E6FD9,#7FC4F5)',d:'Nado libre, cursos para aprender y perfeccionamiento.',c:'Puerto Real',h:'Todos los días'},
+ {n:'Surf',ico:'🏄',tipo:'Acuático',img:'fotos/surf.jpg',bg:'linear-gradient(135deg,#F39200,#1E6FD9)',d:'Bautismos y cursos en las playas de Cádiz con material incluido.',c:'Cádiz',h:'Sábados 10:00'},
+ {n:'Vela',ico:'⛵',tipo:'Acuático',img:'fotos/vela.jpg',bg:'linear-gradient(135deg,#7FC4F5,#14285A)',d:'Cursos de iniciación y regatas universitarias en la Bahía.',c:'Puerto Real · Cádiz',h:'Fines de semana'},
+ {n:'Baloncesto',ico:'🏀',tipo:'Deporte de equipo',img:'fotos/baloncesto.jpg',bg:'linear-gradient(135deg,#F39200,#14285A)',d:'Equipos de competición, liga interna y pista libre.',c:'Los 4 campus',h:'Todos los días',book:3},
+ {n:'Fútbol sala',ico:'⚽',tipo:'Deporte de equipo',img:'fotos/futbol-sala.jpg',bg:'linear-gradient(135deg,#2E9E5B,#14285A)',d:'Liga interna por facultades y alquiler de pista.',c:'Los 4 campus',h:'Todos los días',book:2},
+ {n:'Voleibol',ico:'🏐',tipo:'Deporte de equipo',img:'fotos/voleibol.jpg',bg:'linear-gradient(135deg,#F2B705,#F39200)',d:'Pista cubierta y vóley playa en primavera.',c:'Cádiz · Puerto Real',h:'Martes y jueves 19:00',book:4},
+ {n:'Tenis',ico:'🎾',tipo:'Raqueta',img:'fotos/tenis.jpg',bg:'linear-gradient(135deg,#9BCB3C,#2E9E5B)',d:'Pistas y escuela para todos los niveles.',c:'Puerto Real · Jerez',h:'Todos los días',book:1},
+ {n:'Yoga',ico:'🧘',tipo:'Bienestar',img:'fotos/yoga.jpg',bg:'linear-gradient(135deg,#B39DDB,#1E6FD9)',d:'Clases para relajarte y ganar flexibilidad.',c:'Jerez · Cádiz',h:'Viernes 18:00'}];
+
+/* ===== Estado de la app ===== */
+const S={screen:'login',email:'',name:'',err:'',uca:false,card:false,pay:null,paying:false,cardFrom:false,welcomed:false,
+ tab:'home',sub:null,ov:null,campus:'Puerto Real',resetScroll:false,
+ bookSec:'pista',sport:0,day:0,hour:null,players:4,mFilter:'Todos',
+ mf:{sp:'Pádel',lvl:'Medio',day:0,hour:'16:00',need:2,note:''},
+ matches:[
+  {id:1,sp:'Pádel',campus:'Puerto Real',when:dayLab(0)+' · 12:00',lvl:'Medio',need:2,who:'Lucía',er:true,note:'Estoy de Erasmus y busco gente para jugar'},
+  {id:2,sp:'Fútbol sala',campus:'Cádiz',when:dayLab(2)+' · 16:00',lvl:'Principiante',need:4,who:'Marcos',note:'Partido tranquilo, todos los niveles'},
+  {id:3,sp:'Tenis',campus:'Jerez',when:dayLab(3)+' · 11:00',lvl:'Avanzado',need:1,who:'Irene',note:''},
+  {id:4,sp:'Baloncesto',campus:'Algeciras',when:dayLab(4)+' · 15:30',lvl:'Medio',need:3,who:'Javi',note:'3x3 en el pabellón'}],
+ pts:120,visits:3,seed:7,qrT:Date.now(),lockers:{},
+ tsec:'rut',open:null,video:null,vT:0,done:{},zen:null,examSim:false,trF:'Todos',trD:{},trH:{},
+ bookings:[],bid:1,rf:'Todas',joined:{},rewards:{},catO:null,sosT:'',
+ notifs:[],unread:0,prefs:{res:true,nov:true,zen:true}};
+
+/* ===== Iconos ===== */
+const sv=p=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const IC={
+ home:sv('<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'),
+ book:sv('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/>'),
+ qr:sv('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21h.01M17 21h4v-4"/>'),
+ train:sv('<path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/>'),
+ more:sv('<path d="M4 6h16M4 12h16M4 18h16"/>'),
+ bell:sv('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>')};
+const TABS=[['home','Inicio'],['book','Reservar'],['qr','Mi QR'],['train','Entrena'],['more','Más']];
+
+/* ===== Ayudantes ===== */
+const isUca=e=>/@(alum\.)?uca\.es$/.test(e);
+const ucaP=n=>Math.round(n*(1-DESC)*100)/100;
+const precio=n=>S.uca?ucaP(n):n;
+const finde=d=>d.getDay()===0||d.getDay()===6;
+const rango=d=>finde(d)?HORARIO.fs:HORARIO.lv;
+function pTag(n,u){u=u||'';if(!n)return '<span class="tag okt">Gratis con Tarjeta</span>';return S.uca?`<span class="tag uca">${fmtP(ucaP(n))}${u} · precio UCA</span>`:`<span class="tag">${fmtP(n)}${u}</span>`}
+function days(){const r=[],t=new Date();t.setHours(0,0,0,0);for(let i=0;i<5;i++){const d=new Date(t);d.setDate(t.getDate()+i);r.push(d)}return r}
+function dayLab(i){if(i===0)return 'Hoy';if(i===1)return 'Mañana';const d=days()[i];return WD[d.getDay()]+' '+d.getDate()}
+function slotsFor(i){return finde(days()[i])?SLOTS_FS:SLOTS_LV}
+function col(p){return p<50?'var(--ok)':p<80?'var(--mid)':'var(--bad)'}
+function lab(p){return p<50?'Libre':p<80?'Moderado':'Casi lleno'}
+function examTime(){const m=new Date().getMonth();return m===0||m===5||S.examSim}
+function openNow(){const d=new Date(),h=d.getHours()+d.getMinutes()/60,r=rango(d);return h>=r[0]&&h<r[1]}
+function chips(list,cur,fn){return '<div class="chips">'+list.map(x=>`<button class="chip" aria-pressed="${x===cur}" onclick="${fn}('${x}')">${x}</button>`).join('')+'</div>'}
+function phImg(c){return c.img?`<img src="${c.img}" alt="Foto de ${c.n}" onerror="this.remove()">`:''}
+function light(p){const k=p<50?2:p<80?1:0,cs=['var(--bad)','var(--mid)','var(--ok)'];return `<div class="light" role="img" aria-label="Semáforo de aforo: ${lab(p)}">${cs.map((c,i)=>`<span ${i===k?`class="on" style="background:${c};color:${c}"`:''}></span>`).join('')}</div>`}
+function qrSvg(seed,cls){let n=21,s=seed*9301+49297,c='';const r=()=>(s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff;
+ const fin=(x,y)=>(x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){let on;
+  if(fin(x,y)){const fx=x>12?x-14:x,fy=y>12?y-14:y;on=(fx>=0&&fx<7&&fy>=0&&fy<7)&&(fx==0||fx==6||fy==0||fy==6||(fx>1&&fx<5&&fy>1&&fy<5))}
+  else on=r()>.52;
+  if(on)c+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}
+ return `<svg class="${cls}" viewBox="0 0 21 21" role="img" aria-label="Código QR personal" fill="#14285A">${c}</svg>`}
+function taken(h,i){const hr=+h.slice(0,2)+(+h.slice(3))/60,r=rango(days()[S.day]);
+ if(hr<r[0]||hr+1.5>r[1])return true;
+ if(S.day===0){const n=new Date();if(hr<=n.getHours()+n.getMinutes()/60)return true}
+ return (i*7+S.day*3+S.sport*2+CAMPUS.indexOf(S.campus))%5===0}
+function addB(b){b.id=S.bid++;S.bookings.unshift(b)}
+function toast(m){document.querySelectorAll('.toast').forEach(e=>e.remove());const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;$('#app').appendChild(t);setTimeout(()=>t.remove(),2600)}
+function updHeader(){const h=$('header');if(h)h.outerHTML=vHeader()}
+function hint(){const h=$('#hint');if(!h)return;const e=S.email.trim().toLowerCase();
+ h.innerHTML=isUca(e)?`<span style="color:var(--ok);font-weight:700">✓ Correo de la UCA: tendrás un ${PCT} % de descuento</span>`:(/@[^@\s]+\.[a-z]{2,}$/.test(e)?'Cuenta general. Si eres de la UCA, usa tu correo de la universidad.':'')}
+function push(n){if(n.k&&!S.prefs[n.k])return;n.ico={res:'⏰',nov:'📣',zen:'🧘'}[n.k]||'🔔';n.time=hm(new Date());S.notifs.unshift(n);
+ if(S.screen!=='app')return;
+ if(S.tab==='more'&&S.sub==='notifs'&&!S.ov)render();else{S.unread++;updHeader()}
+ document.querySelectorAll('.push').forEach(e=>e.remove());
+ const el=document.createElement('div');el.className='push';el.setAttribute('role','alert');
+ el.innerHTML=`<div class="pic">U</div><div style="flex:1;min-width:0"><div class="pmeta"><b>UcaSport</b><span>ahora</span></div><b class="ptt">${esc(n.t)}</b><div class="pb">${esc(n.b)}</div></div>`;
+ el.onclick=()=>{el.remove();if(n.go){S.sub=null;S.ov=null;n.go();if(S.sub==='notifs')S.unread=0;S.resetScroll=true;render()}};
+ $('#app').appendChild(el);setTimeout(()=>el.remove(),6000)}
+
+/* ===== Pantallas de acceso ===== */
+function vLogin(){return `<div class="onb scr"><div class="onb-top"><div class="disp biglogo">Uca<span>Sport</span></div><p>El deporte de la Universidad de Cádiz, abierto a todo el mundo.</p></div>
+<div class="onb-form"><h2 style="margin-top:4px">Entra o regístrate</h2><p class="sub">Puede usarla cualquiera. Si eres de la UCA, entra con tu correo de la universidad y tendrás un <b style="color:var(--ink)">${PCT} % de descuento</b>.</p>
+<label>Correo electrónico<input type="email" inputmode="email" autocomplete="email" placeholder="tu@correo.com" value="${esc(S.email)}" oninput="S.email=this.value;hint()" onkeydown="if(event.key==='Enter')login()"></label>
+<div class="hint" id="hint"></div>
+<label>Contraseña<input type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')login()"></label>
+${S.err?`<p class="err" role="alert">${S.err}</p>`:''}
+<button class="btn w" onclick="login()">Entrar</button>
+<p class="sm c" style="margin-top:14px">Comunidad UCA: …@alum.uca.es o …@uca.es</p>
+<p class="sm c" style="margin-top:6px">Prototipo académico · No es una app oficial de la Universidad de Cádiz</p></div></div>`}
+function tarjeta(){return `<div class="tcard"><div class="row"><span class="disp" style="font-size:24px">Uca<span style="color:var(--orange)">Sport</span></span><span class="sm2">Curso 26/27</span></div><div>Tarjeta Deportiva · ${S.uca?'Comunidad UCA':'Usuario externo'}</div><div class="row" style="align-items:flex-end"><div><div class="sm2">Titular</div><b>${esc(S.name||'Usuario')}</b></div><div style="text-align:right"><div class="sm2">Estado</div><b>${S.card?'● Activa':'Sin activar'}</b></div></div></div>`}
+function vCard(){const pc=precio(CARD_PRICE);return `<div class="onb scr"><div class="onb-form" style="padding-top:calc(18px + env(safe-area-inset-top,0px))">
+${S.cardFrom?'<button class="back" style="padding-top:0" onclick="closeCard()">‹ Volver</button>':'<p class="sm">Paso 2 de 2</p>'}
+<h2 style="font-size:28px;margin-top:6px">Tarjeta Deportiva 26/27</h2><p class="sub">Actívala ahora y págala desde el móvil en segundos.</p>
+${tarjeta()}
+<div class="card row"><div><span class="sm">Precio por curso</span><div style="font-size:26px;font-weight:700">${S.uca?`<s class="old">${fmtP(CARD_PRICE)}</s> `:''}${fmtP(pc)}</div></div>${S.uca?`<span class="tag uca">−${PCT} % UCA</span>`:''}</div>
+${S.uca?'':`<p class="sm" style="margin:-4px 0 10px">¿Eres de la UCA? Con tu correo de la universidad pagarías ${fmtP(ucaP(CARD_PRICE))}.</p>`}
+<ul class="ben"><li>Acceso a las salas de musculación de los 4 campus</li><li>Talleres de iniciación gratis</li><li>Préstamo de material en las taquillas</li><li>Competiciones internas${S.uca?' y Campeonatos de Andalucía Universitarios':''}</li></ul>
+<h3>Método de pago</h3><div class="pay">${['Bizum','Apple Pay','Google Pay','Tarjeta bancaria'].map(m=>`<button class="chip" aria-pressed="${S.pay===m}" onclick="setPay('${m}')">${m}</button>`).join('')}</div>
+<button class="btn w o" ${S.pay?'':'disabled'} onclick="pagar()">${S.pay?`Pagar ${fmtP(pc)} con ${S.pay}`:'Elige un método de pago'}</button>
+${S.cardFrom?'':'<button class="btn g w" style="margin-top:8px" onclick="enterApp()">Ahora no, entrar sin tarjeta</button>'}
+</div></div>`}
+
+/* ===== Cabecera y menú ===== */
+function vHeader(){return `<header><div class="logo disp">Uca<span>Sport</span></div><button class="bell" aria-label="Notificaciones${S.unread?' ('+S.unread+' nuevas)':''}" onclick="openSub('notifs')">${IC.bell}${S.unread?`<i>${S.unread}</i>`:''}</button><button class="pts" aria-label="Mis puntos y recompensas" onclick="openSub('rewards')">★ ${S.pts} pts</button></header>`}
+function vNav(){return `<nav>${TABS.map(([k,l])=>`<button aria-current="${S.tab===k?'page':'false'}" onclick="go('${k}')">${IC[k]}<span>${l}</span></button>`).join('')}</nav>`}
+
+/* ===== Inicio ===== */
+function aforoCard(){const o=OCC[S.campus],h=HOR[S.campus];return `<div class="card" id="aforo"><div class="row" style="gap:14px">${light(o)}<div style="flex:1"><span class="sm">Aforo ahora · sala de musculación</span><h3 style="margin-top:2px">${lab(o)} · ${o}%</h3><div class="bar"><i style="width:${o}%;background:${col(o)}"></i></div><span class="sm">${Math.round(o*h.cap/100)} de ${h.cap} personas · en directo</span></div></div></div>`}
+function otrosCard(){return `<div class="card" id="otros"><h3 style="margin-bottom:4px">Otros campus</h3>${CAMPUS.filter(c=>c!==S.campus).map(c=>`<button class="mini" onclick="setCampus('${c}')"><span>${c}</span><span class="row" style="gap:6px"><span class="dot" style="background:${col(OCC[c])}"></span>${lab(OCC[c])}</span></button>`).join('')}</div>`}
+function evCard(e){const j=S.joined[e.id];return `<div class="card"><div class="evh"><span>${e.ico}</span>${e.tag?`<i>${e.tag}</i>`:''}</div><h3>${e.t}</h3><p class="sm" style="margin-top:2px">📍 ${e.d}</p><p style="margin:6px 0 10px">${e.x}</p><button class="btn s w ${j?'g':''}" onclick="join('${e.id}')">${j?'Inscrito ✓':'Inscribirme'}</button></div>`}
+function tlCard(t){const j=S.joined[t.id];return `<div class="card"><div class="row" style="gap:12px;justify-content:flex-start"><span class="ico">${t.ico}</span><div style="flex:1"><h3>${t.t}</h3><p class="sm">${t.c} · ${t.d}</p><div style="margin-top:6px"><span class="tag okt">Nivel 0</span> <span class="tag">${t.pl-(j?1:0)} plazas</span> ${pTag(t.p,t.u)}</div></div></div><button class="btn s w ${j?'g':''}" style="margin-top:10px" onclick="join('${t.id}')">${j?'Apuntado ✓':'Apuntarme'}</button></div>`}
+
+/* ===== Reservar ===== */
+function vPista(){const P=PISTAS[S.sport],tot=precio(P.p),sl=slotsFor(S.day).map((h,i)=>[h,taken(h,i)]),free=sl.filter(x=>!x[1]).length;
+return `<h2>Campus</h2>${chips(CAMPUS,S.campus,'setCampus')}
+<h2>Tipo de pista</h2><div class="chips">${PISTAS.map((p,i)=>`<button class="chip" aria-pressed="${S.sport===i}" onclick="setSport(${i})">${p.ico} ${p.n}</button>`).join('')}</div>
+<h2>Día</h2><div class="chips">${days().map((d,i)=>`<button class="chip" aria-pressed="${S.day===i}" onclick="setDay(${i})">${dayLab(i)}</button>`).join('')}</div>
+<h2>Hora</h2>${free?`<div class="slots">${sl.map(([h,tk])=>`<button class="slot" ${tk?'disabled':''} aria-pressed="${S.hour===h}" onclick="setHour('${h}')">${h}</button>`).join('')}</div><p class="sm" style="margin:0 0 12px">Reservas de 1 h 30 min · este día abre de ${fmtH(rango(days()[S.day]))} · tachadas = ocupadas o ya pasadas</p>`:`<div class="card c"><p>No quedan horas libres este día en ${S.campus}. Prueba otro día u otro campus.</p></div>`}
+<div class="card"><div class="row"><div><h3>Jugadores</h3><span class="sm">${P.n}: de ${P.min} a ${P.max}</span></div><div class="step"><button onclick="pl(-1)" aria-label="Quitar jugador" ${S.players<=P.min?'disabled':''}>−</button><b>${S.players}</b><button onclick="pl(1)" aria-label="Añadir jugador" ${S.players>=P.max?'disabled':''}>+</button></div></div>
+<div class="price"><div><span class="sm">Precio de la pista</span><b>${S.uca?`<s class="old">${fmtP(P.p)}</s> `:''}${fmtP(tot)}</b></div><div><span class="sm">Cada jugador paga</span><b class="o">${fmtE(tot/S.players)} €</b></div></div>
+<p class="sm">${S.uca?`✓ Descuento UCA del ${PCT} % aplicado.`:`Con correo de la UCA pagarías ${fmtP(ucaP(P.p))}.`}</p></div>
+<button class="btn w" ${S.hour?'':'disabled'} onclick="reserve()">${S.hour?`Reservar ${P.n} · ${dayLab(S.day)} ${S.hour} · ${fmtP(tot)}`:'Elige una hora'}</button>`}
+function vMatch(){const f=S.mf,L=S.matches.filter(m=>S.mFilter==='Todos'||m.campus===S.mFilter);
+return `<p class="sub" style="margin-top:12px">Encuentra gente para jugar o publica tu propio anuncio.</p>
+${chips(['Todos',...CAMPUS],S.mFilter,'setMF')}
+${L.length?L.map(m=>`<div class="card"><div class="row" style="align-items:flex-start;justify-content:flex-start;gap:10px"><div class="av">${esc(m.who[0])}</div><div style="flex:1"><h3>${m.sp} · ${m.when}</h3><p class="sm">${m.campus} · nivel ${m.lvl}</p><p style="margin-top:4px"><b style="color:var(--ink)">${esc(m.who)}</b> ${m.er?'<span class="tag bt">Erasmus</span> ':''}busca ${m.need} jugador${m.need!==1?'es':''}${m.note?` · “${esc(m.note)}”`:''}</p></div></div>
+<div class="row" style="margin-top:10px"><span class="tag ${m.need>0?'':'okt'}">${m.need>0?`Faltan ${m.need}`:'¡Completo!'}</span>${m.mine?'<span class="tag nt">Tu anuncio</span>':`<button class="btn s" ${m.joined||m.need<1?'disabled':''} onclick="joinM(${m.id})">${m.joined?'Apuntado ✓':'Unirme'}</button>`}</div></div>`).join(''):'<div class="card c"><p>No hay anuncios en este campus. ¡Crea el primero!</p></div>'}
+<div class="card"><h3>Crear anuncio</h3><p class="sm" style="margin:2px 0 10px">Se publicará en el Campus de ${S.campus}.</p>
+<div class="two"><label>Deporte<select onchange="S.mf.sp=this.value">${PISTAS.map(p=>`<option ${f.sp===p.n?'selected':''}>${p.n}</option>`).join('')}</select></label>
+<label>Nivel<select onchange="S.mf.lvl=this.value">${['Principiante','Medio','Avanzado'].map(x=>`<option ${f.lvl===x?'selected':''}>${x}</option>`).join('')}</select></label></div>
+<div class="two"><label>Día<select onchange="S.mf.day=+this.value">${days().map((d,i)=>`<option value="${i}" ${f.day===i?'selected':''}>${dayLab(i)}</option>`).join('')}</select></label>
+<label>Hora<input type="time" value="${f.hour}" onchange="S.mf.hour=this.value"></label></div>
+<div class="row" style="margin-bottom:10px"><span style="font-size:14px">Jugadores que buscas</span><div class="step"><button onclick="mn(-1)" aria-label="Menos" ${f.need<=1?'disabled':''}>−</button><b>${f.need}</b><button onclick="mn(1)" aria-label="Más" ${f.need>=10?'disabled':''}>+</button></div></div>
+<label>Comentario (opcional)<input value="${esc(f.note)}" placeholder="Ej.: partido tranquilo, todos los niveles" oninput="S.mf.note=this.value"></label>
+<button class="btn w" onclick="pub()">Publicar anuncio</button></div>`}
+
+/* ===== Entrena ===== */
+function vid(k,r){if(r.video)return `<video class="vid" data-k="${k}" src="${r.video}" controls playsinline preload="metadata" onerror="this.outerHTML=vidFb()"></video>`;
+ const pl=S.video===k;return `<button class="vid" onclick="playV('${k}')" aria-label="${pl?'Parar':'Reproducir'} vídeo: ${r.n}">${r.img?`<img src="${r.img}" alt="" onerror="this.remove()">`:''}<span class="vemo">${r.ico}</span>${pl?`<span class="playing">▶ Reproduciendo…</span><span class="prog" style="animation-delay:-${((Date.now()-S.vT)/1000).toFixed(1)}s"></span>`:'<span class="play">▶</span>'}<span class="dur">${r.vd||''}</span></button>`}
+function exVid(src){return src?`<video class="exv" src="${src}" autoplay muted loop playsinline onerror="this.outerHTML=exFb()"></video>`:''}
+function vidFb(){return '<div class="vid" style="cursor:default"><span class="play">▶</span><span class="dur">Vídeo disponible con conexión</span></div>'}
+function exFb(){return '<span class="exv exfb">▶</span>'}
+function routineCard(r,k,sets){const op=S.open===k;return `<div class="card">${vid(k,r)}
+<button class="exp" aria-expanded="${op}" onclick="toggleR('${k}')"><div><h3>${r.n}</h3><span class="tag">${r.t}</span> <span class="tag">${r.min} min</span></div><span class="pm">${op?'−':'+'}</span></button>
+${op?`<div style="margin-top:8px">${r.ex.map((e,j)=>sets?`<div class="ex">${exVid(e[3])}<div style="flex:1"><b>${e[0]}</b><br><span class="sm">${e[1]} series × ${e[2]}</span></div><div class="sets">${Array.from({length:e[1]},(_,s)=>{const id=k+'-'+j+'-'+s;return `<button aria-label="Serie ${s+1}" aria-pressed="${!!S.done[id]}" onclick="tg('${id}')">${s+1}</button>`}).join('')}</div></div>`:`<div class="ex">${exVid(e[3])}<div style="flex:1"><b>${e[0]}</b><br><span class="sm">${e[1]}</span></div><span class="tag">${e[2]}</span></div>`).join('')}
+<button class="btn w ${S.done[k]?'g':''}" style="margin-top:10px" ${S.done[k]?'disabled':''} onclick="finR('${k}')">${S.done[k]?'Rutina completada ✓':'Terminar rutina · +15 pts'}</button></div>`:''}</div>`}
+function vRut(){return '<p class="sub">Rutinas con vídeo. Toca + para ver los ejercicios, cada uno con su minivídeo.</p>'+ROUT.map((r,i)=>routineCard(r,'r'+i,true)).join('')}
+function vEst(){return '<p class="sub">Antes y después de entrenar, o para soltar el cuerpo tras horas de estudio.</p>'+EST.map((r,i)=>routineCard(r,'s'+i,false)).join('')}
+function vZen(){const z=S.zen,ex=examTime();
+const top=`<div class="zenhead"><div class="disp" style="font-size:30px">0 Estrés</div><p>Mini rutina de 4 minutos para hacer en casa y soltar la tensión de los exámenes.</p><span class="tag ${ex?'okt':''}">${ex?'📚 Época de exámenes: ¡mucho ánimo!':'🔔 Te la recordamos en enero y junio'}</span></div>`;
+if(z){const st=ZEN[z.i],pct=Math.round((1-z.left/st[2])*100);
+return top+`<div class="card c"><span class="sm">Paso ${z.i+1} de ${ZEN.length}</span><div class="ring" style="--p:${pct}"><div><span style="font-size:36px">${st[3]}</span><b>${z.left} s</b></div></div><h3>${st[0]}</h3><p style="margin-top:4px">${st[1]}</p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn s g" onclick="zenPause()">${z.run?'Pausa':'Seguir'}</button><button class="btn s g" onclick="zenNext()">Siguiente ›</button><button class="btn s g" onclick="zenStop()">Salir</button></div></div>`}
+return top+`<div class="card">${ZEN.map(s=>`<div class="ex"><div class="row" style="justify-content:flex-start;gap:10px"><span style="font-size:22px">${s[3]}</span><div><b>${s[0]}</b><br><span class="sm">${s[1]}</span></div></div><span class="tag">${s[2]} s</span></div>`).join('')}</div><button class="btn w o" onclick="zenStart()">${S.done.zen?'Repetir rutina guiada':'Empezar rutina guiada'}</button><p class="sub c" style="margin-top:10px">Sin material · en tu cuarto o en la biblioteca</p>`}
+function vPT(){const L=TR.filter(t=>S.trF==='Todos'||t.k===S.trF);
+return `<p class="sub">Sesiones presenciales en la sala de musculación. Elige entrenador y los días que quieras.</p>
+<div class="two" style="margin-bottom:12px"><div class="info"><b>Técnico UCA</b><span>Titulado/a, con experiencia</span><span class="o"><b>Más caro</b> · desde ${fmtP(precio(15))}</span></div><div class="info"><b>Estudiante CAFYD</b><span>En prácticas, supervisado</span><span class="o"><b>Más barato</b> · desde ${fmtP(precio(6))}</span></div></div>
+${S.uca?`<p class="sm" style="margin:-4px 0 10px">✓ Precios con tu descuento UCA del ${PCT} %.</p>`:''}
+${chips(['Todos','Técnico UCA','Estudiante CAFYD'],S.trF,'setTrF')}
+${L.map(t=>{const sel=S.trD[t.id]||[],n=sel.length,uca=t.k==='Técnico UCA',pp=precio(t.p);return `<div class="card"><div class="row" style="justify-content:flex-start;gap:12px"><div class="av big" style="background:${uca?'var(--navy)':'var(--blue)'}">${t.n.split(' ').map(x=>x[0]).join('')}</div><div style="flex:1"><h3>${t.n}</h3><span class="tag ${uca?'nt':'bt'}">${t.k}</span></div><div class="c"><b class="o" style="font-size:20px">${fmtP(pp)}</b><div class="sm">${S.uca?`<s>${fmtP(t.p)}</s> `:''}/sesión</div></div></div>
+<p style="margin:10px 0 8px">${t.d}<br><b style="color:var(--ink)">Presencial</b> · Campus de ${t.c}</p>
+<span class="sm">Elige los días:</span><div class="days">${DAYS.map((d,i)=>`<button aria-pressed="${sel.includes(i)}" aria-label="${DFULL[i]}" ${t.av.includes(i)?'':'disabled'} onclick="trDay(${t.id},${i})">${d}</button>`).join('')}</div>
+<div class="row" style="margin-top:10px"><select style="margin:0;width:auto;flex:1" aria-label="Hora" onchange="S.trH[${t.id}]=this.value">${t.h.map(h=>`<option ${S.trH[t.id]===h?'selected':''}>${h}</option>`).join('')}</select><button class="btn s" ${n?'':'disabled'} onclick="reqTr(${t.id})">${n?`Solicitar · ${fmtP(n*pp)}/sem`:'Elige días'}</button></div></div>`}).join('')}`}
+
+/* ===== Ventanas emergentes ===== */
+function catSheet(c){return `<div class="ov" onclick="if(event.target===this)closeOv()"><div class="sheet" role="dialog" aria-label="${c.n}"><div class="ph lg" style="background:${c.bg}">${phImg(c)}<span>${c.ico}</span></div><h2>${c.n}</h2><p>${c.d}</p><div style="margin-top:10px"><div class="hrow"><span>Dónde</span><b>${c.c}</b></div><div class="hrow"><span>Cuándo</span><b>${c.h}</b></div><div class="hrow"><span>Tipo</span><b>${c.tipo}</b></div></div><div class="row" style="margin-top:14px">${c.book!=null?`<button class="btn" style="flex:1" onclick="bookFromCat(${c.book})">Reservar pista</button>`:''}<button class="btn g" style="flex:1" onclick="goTalleres()">Talleres de iniciación</button></div><button class="btn g w" style="margin-top:8px" onclick="closeOv()">Cerrar</button></div></div>`}
+function vSOS(){if(S.ov==='sosSent')return `<div class="sosfull" role="alertdialog" aria-label="Aviso enviado"><div class="pulse">SOS</div><div class="disp" style="font-size:32px">Aviso enviado</div><p>${esc(S.sosT)} · Seguridad del Campus de ${S.campus} ha recibido tu ubicación.</p><p style="opacity:.9">Un vigilante va de camino. Si puedes, quédate donde estás.</p><a class="btn w" style="background:#fff;color:var(--red);text-decoration:none;text-align:center" href="tel:112">Llamar al 112</a><button class="btn w" style="background:transparent;border:2px solid #fff" onclick="cancelSOS()">Cancelar aviso</button></div>`;
+ return `<div class="ov" onclick="if(event.target===this)closeOv()"><div class="sheet" role="dialog" aria-label="Pedir asistencia"><h2 style="margin-top:0">¿Qué ocurre?</h2><p class="sub">Avisaremos a seguridad del Campus de ${S.campus} con tu ubicación.</p>${[['🚑','Emergencia médica'],['🤕','Lesión entrenando'],['🛡️','Me siento inseguro/a']].map(([i,t])=>`<button class="sosopt" onclick="sendSOS('${t}')"><span>${i}</span>${t}</button>`).join('')}<a class="btn w" style="display:block;text-align:center;text-decoration:none;background:var(--red);margin-top:6px" href="tel:112">Llamar directamente al 112</a><button class="btn g w" style="margin-top:8px" onclick="closeOv()">Cancelar</button></div></div>`}
+function overlay(){if(S.paying)return `<div class="ov center"><div class="payok"><div class="spin"></div><b>Procesando pago con ${S.pay}…</b></div></div>`;
+ if(S.ov==='sos'||S.ov==='sosSent')return vSOS();
+ if(S.ov==='cat')return catSheet(CAT[S.catO]);return ''}
+
+/* ===== Pestañas ===== */
+const V={
+home(){const h=HOR[S.campus],op=openNow();
+ return `${S.uca?`<div class="ucabar"><span style="font-size:20px">🎓</span><div style="flex:1"><b>Comunidad UCA</b> · tienes un ${PCT} % de descuento en pistas, entrenadores, talleres y Tarjeta Deportiva.</div></div>`:`<div class="ucabar"><span style="font-size:20px">🎓</span><div style="flex:1"><b>¿Eres de la UCA?</b> Entra con tu correo de la universidad y ahorra un ${PCT} % en todo.</div><button class="btn s g" onclick="location.reload()">Cambiar cuenta</button></div>`}
+ ${S.card?'':`<div class="banner"><div style="flex:1"><b>Activa tu Tarjeta Deportiva</b><p>Gimnasios de los 4 campus por ${fmtP(precio(CARD_PRICE))} el curso.</p></div><button class="btn s o" onclick="openCard()">Activar</button></div>`}
+ <p class="hi">Hola, ${esc(S.name)} 👋</p>
+ <h2>Tu campus</h2>${chips(CAMPUS,S.campus,'setCampus')}
+ <div class="card"><div class="row"><h3>Horario</h3><span class="tag ${op?'okt':'badt'}">${op?'Abierto ahora':'Cerrado ahora'}</span></div><p class="sm" style="margin:2px 0 6px">${h.lugar}</p>
+ <div class="hrow"><span>Lunes a viernes</span><b>${fmtH(HORARIO.lv)}</b></div><div class="hrow"><span>Sábados y domingos</span><b>${fmtH(HORARIO.fs)}</b></div></div>
+ ${aforoCard()}${otrosCard()}
+ ${examTime()?'<div class="card row"><div><h3>🧘 Época de exámenes</h3><p class="sm">Tu rutina 0 Estrés de 4 minutos</p></div><button class="btn s o" onclick="goZen()">Abrir</button></div>':''}
+ <h2>Novedades</h2>${EVENTS.map(evCard).join('')}
+ <h2 id="talleres">Talleres de iniciación</h2><p class="sub">¿Te da corte empezar? Clases desde cero para principiantes, sin experiencia previa.</p>${TALLERES.map(tlCard).join('')}`},
+book(){return `<div class="seg"><button aria-pressed="${S.bookSec==='pista'}" onclick="bsec('pista')">Reservar pista</button><button aria-pressed="${S.bookSec==='match'}" onclick="bsec('match')">Match deportivo</button></div>${S.bookSec==='pista'?vPista():vMatch()}`},
+qr(){return `<h2>Tu QR de acceso</h2><div class="card c">
+ <span class="tag ${S.card?'okt':'badt'}">${S.card?'● Tarjeta Deportiva activa':'Sin Tarjeta Deportiva'}</span> <span class="tag ${S.uca?'uca':''}">${S.uca?'Comunidad UCA':'Usuario externo'}</span>
+ ${qrSvg(S.seed,'qr')}<h3>${esc(S.name)}</h3><p class="sm">${esc(S.email)}</p>
+ <div class="qrtimer"><i style="animation-delay:-${((Date.now()-S.qrT)/1000).toFixed(1)}s"></i></div><p class="sm">Código personal · se renueva cada 15 segundos</p>
+ <button class="btn w" style="margin-top:12px" onclick="scan()">Simular paso por el torno · +10 pts</button>
+ <p class="sm" style="margin-top:8px">Entradas este mes: <b style="color:var(--ink)">${S.visits}</b></p></div>
+ ${S.card?'':'<div class="card"><p>Sin Tarjeta Deportiva solo puedes entrar con una reserva.</p><button class="btn s o" style="margin-top:8px" onclick="openCard()">Activar tarjeta</button></div>'}
+ <h2>Taquillas de material</h2><p class="sub">Escanea el QR en la taquilla, coge el material y devuélvelo al terminar.</p>
+ ${LOCK.map((l,i)=>{const o=S.lockers[i];return `<div class="card"><div class="row"><div class="row" style="justify-content:flex-start;gap:10px"><span class="ico">${l.ico}</span><div><h3>${l.n}</h3><span class="sm">${o?`Taquilla ${l.num} abierta · devolver antes de las ${o}`:`${l.d} disponibles en ${S.campus}`}</span></div></div><button class="btn s ${o?'g':''}" onclick="lock(${i})">${o?'Devolver':'Abrir con QR'}</button></div>${o?`<div class="mqr">${qrSvg(S.seed+i*31,'qrs')}<span class="sm">Acerca este código al lector de la taquilla ${l.num}</span></div>`:''}</div>`}).join('')}`},
+train(){const T=[['rut','Rutinas'],['est','Estiramientos'],['zen','0 Estrés'],['pt','Entrenador personal']];
+ return `<div class="chips" style="margin-top:14px">${T.map(([k,l])=>`<button class="chip" aria-pressed="${S.tsec===k}" onclick="tsec('${k}')">${l}</button>`).join('')}</div>${({rut:vRut,est:vEst,zen:vZen,pt:vPT})[S.tsec]()}`},
+more(){if(S.sub)return '<button class="back" onclick="backMore()">‹ Más</button>'+SUB[S.sub]();
+ const it=[['reservas','📅','Mis reservas',S.bookings.length||''],['rewards','🏆','Recompensas',S.pts+' pts'],['catalog','🏅','Catálogo de deportes',''],['notifs','🔔','Notificaciones',S.unread?S.unread+' nuevas':''],['perfil','👤','Mi perfil y Tarjeta Deportiva','']];
+ return `<button class="sosbtn" onclick="openSOS()"><span class="sosic">SOS</span><span><b style="font-size:17px">Botón de asistencia</b><br><small>Pide ayuda a seguridad del campus al instante</small></span></button>
+ <div class="menu">${it.map(([k,i,l,b])=>`<button onclick="openSub('${k}')"><span class="mi">${i}</span><span class="ml">${l}</span>${b!==''?`<span class="tag">${b}</span>`:''}<span class="chev">›</span></button>`).join('')}</div>`}};
+
+const SUB={
+reservas(){const L=S.bookings.filter(b=>S.rf==='Todas'||b.type===S.rf);
+ return `<h2>Mis reservas</h2>${chips(['Todas','Pista','Evento','Taller','Entrenador','Partida'],S.rf,'setRf')}
+ ${L.length?L.map(b=>`<div class="card"><div class="row" style="justify-content:flex-start;gap:12px;align-items:flex-start"><span class="ico">${b.ico}</span><div style="flex:1"><span class="tag">${b.type}</span><h3 style="margin-top:6px">${esc(b.t)}</h3><p>${esc(b.w)} · ${esc(b.c)}</p><p class="sm">${esc(b.x)}</p></div></div><div class="row" style="justify-content:flex-end;margin-top:10px">${b.type==='Pista'?`<button class="btn s g" onclick="go('qr')">Ver mi QR</button>`:''}<button class="btn s g" onclick="cancelB(${b.id})">Cancelar</button></div></div>`).join(''):`<div class="empty"><div style="font-size:42px">📭</div><p style="margin:6px 0 12px">${S.rf==='Todas'?'Aún no tienes reservas.':'No tienes reservas de este tipo.'}</p><button class="btn s" onclick="go('book')">Reservar una pista</button></div>`}`},
+rewards(){const nx=REW.find(r=>r.p>S.pts);
+ return `<h2>Recompensas</h2><div class="ptsbig"><div class="disp" style="font-size:48px;line-height:1">${S.pts}</div><span>puntos</span>${nx?`<div class="bar"><i style="width:${Math.round(S.pts/nx.p*100)}%"></i></div><small>Te faltan ${nx.p-S.pts} puntos para: ${nx.n}</small>`:'<small>¡Ya puedes canjear cualquier recompensa!</small>'}</div>
+ ${REW.map((r,i)=>`<div class="card row"><div class="row" style="justify-content:flex-start;gap:10px"><span class="ico">${r.ico}</span><div><h3>${r.n}</h3><span class="sm">${r.p} puntos</span></div></div><button class="btn s ${S.rewards[i]?'g':''}" ${S.rewards[i]||S.pts<r.p?'disabled':''} onclick="redeem(${i})">${S.rewards[i]?'Canjeado ✓':'Canjear'}</button></div>`).join('')}
+ <h2>Cómo ganar puntos</h2><div class="card">${[['Entrar al gimnasio con tu QR','+10'],['Inscribirte a un evento','+20'],['Terminar una rutina','+15'],['Completar 0 Estrés','+5']].map(([a,b],i)=>`<div class="hrow" ${i?'':'style="border:0"'}><span>${a}</span><b class="o">${b}</b></div>`).join('')}</div>`},
+catalog(){return `<h2>Catálogo de deportes</h2><p class="sub">Toda la oferta deportiva de la UCA. Toca un deporte para ver dónde y cuándo se practica.</p><div class="grid">${CAT.map((c,i)=>`<button class="cat" onclick="openCat(${i})"><div class="ph" style="background:${c.bg}">${phImg(c)}<span>${c.ico}</span></div><b>${c.n}</b><small>${c.tipo}</small></button>`).join('')}</div>`},
+notifs(){const P=[['res','Reservas y recordatorios','Avisos antes de tus pistas, talleres y entrenamientos'],['nov','Novedades y eventos','Nuevos torneos, talleres e inscripciones'],['zen','0 Estrés en exámenes','Recordatorios en enero y junio']];
+ return `<h2>Notificaciones</h2><div class="card">${P.map(([k,t,d])=>`<div class="tog"><div><b style="font-size:15px">${t}</b><br><span class="sm">${d}</span></div><button role="switch" aria-checked="${S.prefs[k]}" aria-label="${t}" onclick="S.prefs.${k}=!S.prefs.${k};render()"><i></i></button></div>`).join('')}</div>
+ <h2>Probar notificaciones</h2><p class="sub">Para la demo: toca una y en 3 segundos llegará el aviso, como en un móvil real.</p>
+ <div class="chips"><button class="chip" onclick="demoPush('res')">⏰ Recordatorio de reserva</button><button class="chip" onclick="demoPush('nov')">📣 Nueva novedad</button><button class="chip" onclick="demoPush('zen')">🧘 Enero: exámenes</button></div>
+ <h2>Recibidas</h2>${S.notifs.length?S.notifs.map(n=>`<div class="card nrow"><span class="ico">${n.ico}</span><div style="flex:1"><div class="row"><b>${esc(n.t)}</b><span class="sm">${n.time}</span></div><p>${esc(n.b)}</p></div></div>`).join(''):'<p class="sub">Todavía no tienes notificaciones.</p>'}`},
+perfil(){return `<h2>Mi perfil</h2>${tarjeta()}
+ ${S.card?'<p class="sub">Tarjeta válida durante todo el curso 26/27.</p>':`<button class="btn w o" onclick="openCard()">Comprar Tarjeta Deportiva · ${fmtP(precio(CARD_PRICE))}</button>`}
+ <div class="card" style="margin-top:12px"><div class="hrow" style="border:0"><span>Correo</span><b>${esc(S.email)}</b></div><div class="hrow"><span>Tipo de cuenta</span><b>${S.uca?`Comunidad UCA · −${PCT} %`:'Usuario externo'}</b></div><div class="hrow"><span>Campus</span><b>${S.campus}</b></div><div class="hrow"><span>Reservas activas</span><b>${S.bookings.length}</b></div><div class="hrow"><span>Puntos</span><b>${S.pts}</b></div></div>
+ ${S.uca?'':`<p class="sub">¿Eres de la UCA? Cierra sesión y entra con tu correo de la universidad para tener un ${PCT} % de descuento.</p>`}
+ <button class="btn g w" onclick="location.reload()">Cerrar sesión (reinicia la demo)</button>
+ <p class="sm c" style="margin-top:14px">UcaSport · Prototipo académico. No es una app oficial de la Universidad de Cádiz. Precios, horarios y datos de ejemplo.</p>`}};
+
+/* ===== Dibujar ===== */
+function render(){const old=document.querySelector('.scr'),y=old?old.scrollTop:0,r=$('#screen');
+ const vs={};document.querySelectorAll('video[data-k]').forEach(v=>vs[v.dataset.k]={t:v.currentTime,p:v.paused});
+ if(S.screen==='login')r.innerHTML=vLogin();
+ else if(S.screen==='card')r.innerHTML=vCard();
+ else r.innerHTML=vHeader()+`<main class="scr">${V[S.tab]()}</main>`+vNav();
+ if(S.screen==='login')hint();
+ const m=document.querySelector('.scr');if(m)m.scrollTop=S.resetScroll?0:y;S.resetScroll=false;
+ document.querySelectorAll('video[data-k]').forEach(v=>{const s=vs[v.dataset.k];if(!s||(!s.t&&s.p))return;const go=()=>{v.currentTime=s.t;if(!s.p)v.play().catch(()=>{})};v.readyState>=1?go():v.addEventListener('loadedmetadata',go,{once:true})});
+ $('#ov').innerHTML=overlay()}
+
+/* ===== Acciones ===== */
+function login(){const e=S.email.trim().toLowerCase();
+ if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(e)){S.err='Escribe un correo electrónico válido.';render();return}
+ S.err='';S.email=e;S.uca=isUca(e);const n=e.split('@')[0].split(/[._-]/)[0];S.name=n.charAt(0).toUpperCase()+n.slice(1);S.screen='card';S.resetScroll=true;render();
+ toast(S.uca?`🎓 Correo UCA verificado · ${PCT} % de descuento activado`:'Cuenta creada · ¡bienvenido/a!')}
+function setPay(m){S.pay=m;render()}
+function pagar(){S.paying=true;render();later(()=>{S.paying=false;S.card=true;if(S.cardFrom){S.cardFrom=false;S.screen='app';S.resetScroll=true;render()}else enterApp();toast('Pago completado · Tarjeta Deportiva activada')},1600)}
+function enterApp(){S.screen='app';S.tab='home';S.resetScroll=true;render();
+ if(!S.welcomed){S.welcomed=true;
+  later(()=>push({k:'nov',t:'Nueva novedad',b:'Pruebas de selección de baloncesto: inscripción abierta.',go:()=>{S.tab='home'}}),3500);
+  if(examTime())later(()=>push({k:'zen',t:'Época de exámenes',b:'Tómate 4 minutos para ti: tu rutina 0 Estrés te espera.',go:()=>{S.tab='train';S.tsec='zen'}}),9000)}}
+function openCard(){S.cardFrom=true;S.screen='card';S.resetScroll=true;render()}
+function closeCard(){S.cardFrom=false;S.screen='app';S.resetScroll=true;render()}
+function go(t){S.tab=t;S.sub=null;S.ov=null;S.resetScroll=true;render()}
+function openSub(k){S.tab='more';S.sub=k;S.ov=null;if(k==='notifs')S.unread=0;S.resetScroll=true;render()}
+function backMore(){S.sub=null;S.resetScroll=true;render()}
+function goZen(){S.tab='train';S.tsec='zen';S.sub=null;S.resetScroll=true;render()}
+function goTalleres(){S.ov=null;S.sub=null;S.tab='home';render();const e=document.getElementById('talleres');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}
+function setCampus(c){S.campus=c;S.hour=null;render()}
+function setSport(i){S.sport=i;const P=PISTAS[i];S.players=Math.min(P.max,Math.max(P.min,S.players));S.hour=null;render()}
+function setDay(i){S.day=i;S.hour=null;render()}
+function setHour(h){S.hour=h;render()}
+function pl(d){const P=PISTAS[S.sport];S.players=Math.min(P.max,Math.max(P.min,S.players+d));render()}
+function bsec(k){S.bookSec=k;S.resetScroll=true;render()}
+function setMF(v){S.mFilter=v;render()}
+function mn(d){S.mf.need=Math.min(10,Math.max(1,S.mf.need+d));render()}
+function setTrF(v){S.trF=v;render()}
+function setRf(v){S.rf=v;render()}
+function reserve(){const P=PISTAS[S.sport],tot=precio(P.p),i=S.day,h=S.hour,c=S.campus;
+ addB({type:'Pista',ico:P.ico,t:'Pista de '+P.n,w:dayLab(i)+' · '+h,c:'Campus de '+c,x:`${S.players} jugadores · ${fmtP(tot)} (${fmtE(tot/S.players)} € por persona)${S.uca?' · precio UCA':''}`});
+ S.hour=null;render();toast('Pista reservada · la tienes en Más › Mis reservas');
+ const wt=i===0?'hoy':i===1?'mañana':'el '+dayLab(i).toLowerCase();
+ later(()=>push({k:'res',t:'Recordatorio de reserva',b:`Tu pista de ${P.n} es ${wt} a las ${h} en ${c}. No olvides tu QR.`,go:()=>{S.tab='more';S.sub='reservas'}}),5000)}
+function joinM(id){const m=S.matches.find(x=>x.id===id);if(!m||m.joined||m.need<1)return;m.joined=true;m.need--;
+ addB({type:'Partida',ico:'🤝',t:`${m.sp} con ${m.who}`,w:m.when,c:'Campus de '+m.campus,x:'Nivel '+m.lvl,mid:id});render();toast('¡Te has unido! Avisamos a '+m.who)}
+function pub(){const f=S.mf,id=Date.now(),sp=f.sp,hr=f.hour||'16:00';
+ S.matches.unshift({id,sp,campus:S.campus,when:dayLab(f.day)+' · '+hr,lvl:f.lvl,need:f.need,who:'Tú',note:f.note.trim(),mine:true});
+ addB({type:'Partida',ico:'🤝',t:'Tu anuncio de '+sp,w:dayLab(f.day)+' · '+hr,c:'Campus de '+S.campus,x:`Buscas ${f.need} jugador${f.need!==1?'es':''} · nivel ${f.lvl}`,mid:id});
+ S.mf.note='';S.mFilter='Todos';S.resetScroll=true;render();toast('Anuncio publicado en '+S.campus);
+ later(()=>{const m=S.matches.find(x=>x.id===id);if(!m||m.need<1)return;m.need--;if(S.tab==='book'&&S.bookSec==='match'&&!S.ov)render();push({k:'res',t:'¡Alguien se ha unido!',b:`Pablo se ha apuntado a tu partida de ${sp}.`,go:()=>{S.tab='book';S.bookSec='match'}})},7000)}
+function join(id){const e=[...EVENTS,...TALLERES].find(x=>x.id===id),isEv=id[0]==='e';
+ if(S.joined[id]){toast('Ya estás inscrito/a. Puedes cancelarlo en Mis reservas');return}
+ if(e.req&&!S.uca){toast('Solo para estudiantes de la UCA');return}
+ if(e.req&&!S.card){toast('Necesitas la Tarjeta Deportiva para inscribirte');return}
+ S.joined[id]=1;
+ if(isEv){const p=e.d.split(' · ');addB({type:'Evento',ico:e.ico,t:e.t,w:p[0],c:p[1]||'',x:'Inscripción confirmada',ref:id});S.pts+=20}
+ else addB({type:'Taller',ico:e.ico,t:e.t,w:e.d,c:'Campus de '+e.c,x:'Taller de iniciación · '+(e.p?fmtP(precio(e.p))+e.u+(S.uca?' (precio UCA)':''):'Gratis con Tarjeta'),ref:id});
+ render();toast(isEv?'Inscripción confirmada · +20 pts':'¡Apuntado/a al taller! Te esperamos')}
+function cancelB(id){const b=S.bookings.find(x=>x.id===id);if(!b)return;S.bookings=S.bookings.filter(x=>x.id!==id);
+ if(b.ref){delete S.joined[b.ref];if(b.type==='Evento')S.pts=Math.max(0,S.pts-20)}
+ if(b.mid){const m=S.matches.find(x=>x.id===b.mid);if(m){if(m.mine)S.matches=S.matches.filter(x=>x.id!==b.mid);else{m.joined=false;m.need++}}}
+ render();toast('Reserva cancelada')}
+function scan(){S.pts+=10;S.visits++;S.seed++;S.qrT=Date.now();render();toast('✅ Torno abierto · +10 puntos')}
+function lock(i){const l=LOCK[i];if(S.lockers[i]){S.lockers[i]=null;render();toast('Material devuelto. ¡Gracias!')}else{S.lockers[i]=hm(new Date(Date.now()+2*3600e3));render();toast(`Taquilla ${l.num} desbloqueada`)}}
+function tsec(k){S.tsec=k;S.open=null;S.video=null;S.resetScroll=true;render()}
+function toggleR(k){S.open=S.open===k?null:k;render()}
+function playV(k){if(S.video===k)S.video=null;else{S.video=k;S.vT=Date.now()}render()}
+function tg(id){S.done[id]=!S.done[id];render()}
+function finR(k){S.done[k]=1;S.pts+=15;render();toast('¡Rutina completada! +15 pts')}
+function zenStart(){S.zen={i:0,left:ZEN[0][2],run:true};render()}
+function zenNext(){const z=S.zen;if(!z)return;if(z.i<ZEN.length-1){z.i++;z.left=ZEN[z.i][2];render()}
+ else{S.zen=null;const first=!S.done.zen;S.done.zen=1;if(first)S.pts+=5;render();toast(first?'0 Estrés completado · +5 pts. ¡A por ese examen!':'0 Estrés completado. ¡Mucho ánimo!')}}
+function zenPause(){S.zen.run=!S.zen.run;render()}
+function zenStop(){S.zen=null;render()}
+function trDay(id,i){const a=S.trD[id]||(S.trD[id]=[]),j=a.indexOf(i);if(j<0)a.push(i);else a.splice(j,1);a.sort();render()}
+function reqTr(id){const t=TR.find(x=>x.id===id),sel=(S.trD[id]||[]).slice(),h=S.trH[id]||t.h[0];if(!sel.length)return;const dl=sel.map(i=>DFULL[i]).join(', ');
+ addB({type:'Entrenador',ico:'🏋️',t:'Entrenador/a: '+t.n,w:dl+' · '+h,c:'Campus de '+t.c,x:`${t.k} · presencial · ${fmtP(precio(t.p))}/sesión${S.uca?' (precio UCA)':''}`});
+ S.trD[id]=[];render();toast('Solicitud enviada a '+t.n);
+ later(()=>push({k:'res',t:'Sesiones confirmadas',b:`${t.n} ha confirmado tus sesiones (${dl}) a las ${h}.`,go:()=>{S.tab='more';S.sub='reservas'}}),6000)}
+function redeem(i){const r=REW[i];if(S.pts<r.p)return;S.pts-=r.p;S.rewards[i]=1;render();toast('Canjeado: '+r.n)}
+function openCat(i){S.catO=i;S.ov='cat';render()}
+function closeOv(){S.ov=null;render()}
+function bookFromCat(i){S.ov=null;S.sub=null;S.tab='book';S.bookSec='pista';S.resetScroll=true;setSport(i)}
+function openSOS(){S.ov='sos';render()}
+function sendSOS(t){S.sosT=t;S.ov='sosSent';render()}
+function cancelSOS(){S.ov=null;render();toast('Aviso cancelado')}
+function demoPush(k){if(!S.prefs[k]){toast('Activa primero este tipo de notificación');return}
+ toast('La notificación llegará en 3 segundos…');
+ later(()=>{
+  if(k==='res'){const b=S.bookings.find(x=>x.type==='Pista');push({k,t:'Recordatorio de reserva',b:b?`${b.t}: ${b.w} en el ${b.c}. Lleva tu QR.`:'Tu pista de pádel es en 30 minutos en Puerto Real. Lleva tu QR.',go:()=>{S.tab='more';S.sub='reservas'}})}
+  if(k==='nov')push({k,t:'Nueva novedad',b:'Torneo de pádel UCA: últimas plazas, inscríbete antes del viernes.',go:()=>{S.tab='home'}});
+  if(k==='zen'){S.examSim=true;push({k,t:'Época de exámenes 📚',b:'Tómate 4 minutos para ti: tu rutina 0 Estrés te espera.',go:()=>{S.tab='train';S.tsec='zen'}})}
+ },3000)}
+
+/* ===== Temporizadores ===== */
+setInterval(()=>{CAMPUS.forEach(c=>{OCC[c]=Math.max(5,Math.min(98,OCC[c]+Math.round(Math.random()*8-4)))});
+ if(S.screen==='app'&&S.tab==='home'){const a=$('#aforo'),b=$('#otros');if(a)a.outerHTML=aforoCard();if(b)b.outerHTML=otrosCard()}},6000);
+setInterval(()=>{S.seed++;S.qrT=Date.now();const q=$('svg.qr');if(q)q.outerHTML=qrSvg(S.seed,'qr')},15000);
+setInterval(()=>{const z=S.zen;if(!z||!z.run||!(S.screen==='app'&&S.tab==='train'&&S.tsec==='zen'))return;z.left--;if(z.left<=0)zenNext();else render()},1000);
+
+render();
+</script>
+</body>
+</html>
